@@ -1,6 +1,6 @@
 Français | [English](README_en.md)
 
-# 🧢 **Hubcap**
+# **Hubcap**
 [![Version](https://img.shields.io/github/v/release/Altansar69/hubcap-add?label=Version&color=blue)](../../releases/latest) ![Millennium](https://img.shields.io/badge/Millennium-plugin%20Lua-purple) ![OS](https://img.shields.io/badge/OS-Windows-green)
 
 > [!WARNING]
