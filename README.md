@@ -1,83 +1,83 @@
-Français | [English](README_en.md)
+English | [Français](README_fr.md)
 
 # **Hubcap**
-[![Version](https://img.shields.io/github/v/release/Altansar69/hubcap-add?label=Version&color=blue)](../../releases/latest) ![Millennium](https://img.shields.io/badge/Millennium-plugin%20Lua-purple) ![OS](https://img.shields.io/badge/OS-Windows-green)
+[![Version](https://img.shields.io/github/v/release/Altansar69/hubcap-add?label=Version&color=blue)](../../releases/latest) ![Millennium](https://img.shields.io/badge/Millennium-Lua%20plugin-purple) ![OS](https://img.shields.io/badge/OS-Windows-green)
 
 > [!WARNING]
-> **Projet non officiel : à lire avant toute utilisation**
+> **Unofficial project: read before using**
 >
-> - **Je ne suis affilié ni à Valve, ni à Hubcap, ni à Millennium.** Ce plugin est un projet personnel, ni approuvé ni sponsorisé par eux.
-> - **Steam**, son nom, ses visuels et **tous les droits sur la plateforme appartiennent à Valve**. Les jeux restent la propriété de leurs éditeurs.
-> - **L’utilisation de ce plugin n’est pas forcément autorisée** par les conditions d’utilisation de Steam : **une sanction sur ton compte n’est pas à exclure**.
-> - Tu l’utilises **à tes risques et périls**. Le logiciel est fourni **« tel quel », sans aucune garantie**.
+> - **I am not affiliated with Valve, Hubcap or Millennium.** This plugin is a personal project, neither endorsed nor sponsored by them.
+> - **Steam**, its name, its visuals and **all rights to the platform belong to Valve**. Games remain the property of their publishers.
+> - **Using this plugin may not be allowed** by Steam’s terms of service: **action against your account cannot be ruled out**.
+> - You use it **at your own risk**. The software is provided **“as is”, without any warranty**.
 
-**Hubcap** est un plugin [Millennium](https://steambrew.app/) qui ajoute un bouton **« Ajouter à ma bibliothèque »** directement sur la page magasin des jeux Steam, à côté des autres boutons de la page. Un clic, et le jeu apparaît dans ta bibliothèque instantanément, sans passer par un autre logiciel.
+**Hubcap** is a [Millennium](https://steambrew.app/) plugin that adds an **“Add to my library”** button right on a game’s Steam store page, next to the page’s other buttons. One click, and the game shows up in your library instantly, without going through another tool.
 
-Les DLC se débloquent de la même façon, ta clé Hubcap se règle dans les options de Millennium, et l’interface parle la langue de ton Steam.
+DLC unlock the same way, your Hubcap key is set in Millennium’s settings, and the interface speaks your Steam language.
 
-## ✨ Fonctionnalités
+## ✨ Features
 
-### Sur la page magasin
-- **Ajouter à ma bibliothèque** : télécharge depuis [hubcapmanifest.com](https://hubcapmanifest.com) le script et les manifestes du jeu, puis les installe aux bons endroits (dossier Lua de HubcapTool et `depotcache` de Steam). Le jeu apparaît aussitôt, sans redémarrer Steam.
-- **Jeux liés** : certains jeux sont découpés en plusieurs apps Steam (ex. Call of Duty: Black Ops II campagne / multijoueur / zombies). Ajouter ou retirer l’un ajoute ou retire aussi les autres.
-- **Retirer de ma bibliothèque** : si le jeu est déjà ajouté, le bouton passe au rouge et retire le script et ses manifestes.
-- **Débloquer les DLC** : sur un jeu que tu possèdes déjà et qui a des DLC, le bouton propose uniquement les DLC. Ils vont dans un fichier séparé (`<appid>_dlc.lua`) et peuvent être retirés de la même façon, sans toucher au jeu. Les DLC sans dépôt (contenu déjà inclus dans le jeu) sont aussi débloqués.
-- **Protection supplémentaire** : avant l’ajout, le plugin lit la page du jeu ; s’il utilise une protection tierce (Denuvo…), une fenêtre te prévient qu’il faudra appliquer un correctif séparément après l’installation.
-- **Un bouton aux couleurs de Steam**, aligné avec les autres boutons de la page (CS.RIN.RU Enhanced, SteamDB…), avec son état en direct : « Ajout… », « Ajouté », ou l’erreur en clair.
-- **Messages d’erreur lisibles** : clé invalide, quota du jour atteint, jeu pas encore disponible, HubcapTool pas installé, téléchargement corrompu.
+### On the store page
+- **Add to my library**: downloads the game’s script and manifests from [hubcapmanifest.com](https://hubcapmanifest.com), then installs them in the right places (HubcapTool’s Lua folder and Steam’s `depotcache`). The game shows up right away, no Steam restart needed.
+- **Linked games**: some games are split into several Steam apps (e.g. Call of Duty: Black Ops II campaign / multiplayer / zombies). Adding or removing one also adds or removes the others.
+- **Remove from my library**: if the game is already added, the button turns red and removes the script and its manifests.
+- **Unlock the DLC**: on a game you already own that has DLC, the button only offers the DLC. They go into a separate file (`<appid>_dlc.lua`) and can be removed the same way, without touching the game. DLC without a depot (content already shipped with the game) are unlocked too.
+- **Extra protection**: before adding, the plugin reads the game’s page; if it uses third-party protection (Denuvo…), a dialog warns you that a separate fix will be needed after installing.
+- **A Steam-styled button**, aligned with the page’s other buttons (CS.RIN.RU Enhanced, SteamDB…), showing its live state: “Adding…”, “Added”, or the error in plain words.
+- **Readable error messages**: invalid key, daily quota reached, game not available yet, HubcapTool not installed, corrupted download.
 
-### Dans la bibliothèque
-- **Couleurs** : les jeux ajoutés avec Hubcap, les jeux achetés dont tu as débloqué les DLC, et les jeux achetés qui ont des DLC à débloquer ont chacun leur couleur dans la liste. Chaque couleur s’active à part et se choisit librement.
-- **Clic droit** : « Retirer de Hubcap » sur un jeu ajouté, « Débloquer les DLC » ou « Rebloquer les DLC » sur un jeu qui en a. Chaque entrée peut être désactivée.
+### In the library
+- **Colours**: games added with Hubcap, owned games whose DLC you unlocked, and owned games that have DLC to unlock each get their own colour in the list. Each colour can be turned on or off and picked freely.
+- **Right-click**: “Remove from Hubcap” on an added game, “Unlock DLC” or “Re-lock DLC” on a game that has some. Each entry can be turned off.
 
-### Dans les options de Millennium
-- **Ta clé Hubcap** : colle-la, enregistre, elle est écrite dans le `config.yaml` de HubcapTool. Seuls ses 4 premiers et 4 derniers caractères sont réaffichés.
-- **Quota du jour** : « Aujourd’hui : X / Y téléchargements », lu directement sur ton compte Hubcap.
-- **État de l’installation** : le plugin te dit si HubcapTool est prêt ou s’il faut le lancer une première fois.
-- **Ajouter par AppID** : ajoute ou retire un jeu en tapant son AppID, sans passer par sa page magasin.
-- **Tous les réglages de HubcapTool** : chaque option du `config.yaml` (interrupteurs, listes, statut, logs…) se règle depuis le panneau, avec une description et un exemple. Les listes se modifient dans une zone de texte, une entrée par ligne.
+### In Millennium’s settings
+- **Your Hubcap key**: paste it, save, and it is written to HubcapTool’s `config.yaml`. Only its first and last 4 characters are shown back.
+- **Daily quota**: “Today: X / Y downloads”, read straight from your Hubcap account.
+- **Install status**: the plugin tells you whether HubcapTool is ready or needs to be run once first.
+- **Add by AppID**: add or remove a game by typing its AppID, without opening its store page.
+- **Every HubcapTool setting**: each `config.yaml` option (switches, lists, status, logs…) can be set from the panel, with a description and an example. Lists are edited in a text box, one entry per line.
 
-### Langues
-L’interface suit la langue de Steam : **français, anglais, allemand, espagnol (Espagne et Amérique latine), italien, portugais (Portugal et Brésil), russe, polonais, néerlandais, danois, suédois, norvégien, finnois, tchèque, hongrois, roumain, bulgare, grec, turc, ukrainien, japonais, coréen, chinois (simplifié et traditionnel), thaï, vietnamien et indonésien**.
+### Languages
+The interface follows Steam’s language: **English, French, German, Spanish (Spain and Latin America), Italian, Portuguese (Portugal and Brazil), Russian, Polish, Dutch, Danish, Swedish, Norwegian, Finnish, Czech, Hungarian, Romanian, Bulgarian, Greek, Turkish, Ukrainian, Japanese, Korean, Chinese (Simplified and Traditional), Thai, Vietnamese and Indonesian**.
 
 ## 🔨 Installation
 
-1. Installe [Millennium](https://steambrew.app/) si ce n’est pas déjà fait.
-2. Installe **HubcapTool** et lance-le **une première fois** : il crée `<Steam>\config\hubcaptools\config.yaml`, dont le plugin a besoin.
-3. Sur la **[dernière version](../../releases/latest)** (page Releases), télécharge `hubcap-add.zip` (pas « Source code »).
-4. Extrais l’archive dans `<Steam>\millennium\plugins\` : tu dois obtenir `<Steam>\millennium\plugins\hubcap-add\plugin.json`.
-5. Dans Steam : **Millennium → Plugins**, active **Hubcap**, puis redémarre Steam.
-6. Dans les options du plugin, colle ta **clé API Hubcap** (sur [hubcapmanifest.com](https://hubcapmanifest.com), rubrique *API Keys*) et enregistre.
-7. Ouvre la page magasin d’un jeu : le bouton **Ajouter à ma bibliothèque** apparaît à côté des autres. C’est parti !
+1. Install [Millennium](https://steambrew.app/) if you haven’t already.
+2. Install **HubcapTool** and run it **once**: it creates `<Steam>\config\hubcaptools\config.yaml`, which the plugin needs.
+3. From the **[latest release](../../releases/latest)** (Releases page), download `hubcap-add.zip` (not “Source code”).
+4. Extract the archive into `<Steam>\millennium\plugins\`: you should end up with `<Steam>\millennium\plugins\hubcap-add\plugin.json`.
+5. In Steam: **Millennium → Plugins**, enable **Hubcap**, then restart Steam.
+6. In the plugin’s settings, paste your **Hubcap API key** (on [hubcapmanifest.com](https://hubcapmanifest.com), under *API Keys*) and save.
+7. Open a game’s store page: the **Add to my library** button shows up next to the others. You’re all set!
 
-**Mise à jour** : télécharge la nouvelle archive et extrais-la au même endroit en remplaçant les fichiers, puis redémarre Steam. Ta clé est conservée (elle est dans le `config.yaml` de HubcapTool, pas dans le plugin).
+**Updating**: download the new archive, extract it to the same place replacing the files, then restart Steam. Your key is kept (it lives in HubcapTool’s `config.yaml`, not in the plugin).
 
-## ❓ FAQ et remarques
+## ❓ FAQ and notes
 
-- **Windows uniquement.** Le plugin s’appuie sur PowerShell et sur les chemins Windows de Steam.
-- **Le bouton n’apparaît pas ?** Il n’est affiché que sur les pages `store.steampowered.com/app/…`. Sur un jeu que tu possèdes déjà et qui n’a pas de DLC, il n’y a rien à ajouter, donc pas de bouton.
-- **« Lance hubcaptools une fois »** : le fichier `config.yaml` de HubcapTool est introuvable. Lance HubcapTool, puis recharge la page.
-- **« Clé Hubcap invalide »** ou **« Quota du jour atteint »** : vérifie ta clé et ton quota dans les options du plugin ; le quota se réinitialise chaque jour côté Hubcap.
-- **« Jeu pas encore disponible »** : Hubcap n’a pas encore les fichiers de ce jeu. Réessaie plus tard.
-- **Le jeu n’apparaît pas dans la bibliothèque ?** Il est normalement ajouté à chaud. Si ce n’est pas le cas, redémarre complètement Steam (clic droit sur l’icône → Quitter).
-- **Connexions** : uniquement `hubcapmanifest.com` (téléchargements et quota, avec ta clé) et l’API du magasin Steam (détection des protections, liste des DLC pour les couleurs de la bibliothèque).
-- **Désinstaller** : désactive **Hubcap** dans Millennium, puis supprime le dossier `<Steam>\millennium\plugins\hubcap-add`. Les jeux déjà ajoutés restent dans le dossier Lua de HubcapTool : retire-les avec le bouton avant de désinstaller si tu ne les veux plus.
-- **Un bug ?** Ouvre une [issue](../../issues) avec la page du jeu concerné et le message affiché sur le bouton.
+- **Windows only.** The plugin relies on PowerShell and Steam’s Windows paths.
+- **The button doesn’t show up?** It only appears on `store.steampowered.com/app/…` pages. On a game you already own with no DLC, there is nothing to add, so no button.
+- **“Run hubcaptools once”**: HubcapTool’s `config.yaml` can’t be found. Run HubcapTool, then reload the page.
+- **“Invalid Hubcap key”** or **“Daily quota reached”**: check your key and quota in the plugin’s settings; the quota resets daily on Hubcap’s side.
+- **“Game not available yet”**: Hubcap doesn’t have this game’s files yet. Try again later.
+- **The game doesn’t appear in your library?** It is normally hot-loaded. If it isn’t, fully restart Steam (right-click the tray icon → Exit).
+- **Connections**: only `hubcapmanifest.com` (downloads and quota, with your key) and the Steam store API (protection detection, DLC lists for the library colours).
+- **Uninstalling**: disable **Hubcap** in Millennium, then delete the `<Steam>\millennium\plugins\hubcap-add` folder. Games already added stay in HubcapTool’s Lua folder: remove them with the button before uninstalling if you no longer want them.
+- **Found a bug?** Open an [issue](../../issues) with the game’s page and the message shown on the button.
 
-## 📖 Structure du projet
+## 📖 Project layout
 
-- `plugin.json` : déclaration du plugin pour Millennium.
-- `.millennium/Dist/webkit.js` : le bouton injecté sur les pages du magasin.
-- `.millennium/Dist/index.js` : le panneau des options (clé, quota, réglages de HubcapTool) et les ajouts dans la bibliothèque (couleurs, clic droit).
-- `backend/main.lua` : le backend Lua appelé par l’interface (lecture de la config, état du jeu, lancement des téléchargements).
-- `backend/scripts/download_lua.ps1` : téléchargement, extraction et installation des fichiers Hubcap.
+- `plugin.json`: plugin declaration for Millennium.
+- `.millennium/Dist/webkit.js`: the button injected on store pages.
+- `.millennium/Dist/index.js`: the settings panel (key, quota, HubcapTool settings) and the library additions (colours, right-click).
+- `backend/main.lua`: the Lua backend called by the interface (config reading, game state, starting downloads).
+- `backend/scripts/download_lua.ps1`: downloading, extracting and installing Hubcap files.
 
-## 🔢 Versionnage
+## 🔢 Versioning
 
-Ce projet suit un schéma de [versionnement sémantique](https://semver.org/). Chaque version porte un numéro **x.y.z**, indiqué dans `plugin.json`, qui est aussi son étiquette GitHub (`v1.2.0`…).
+This project follows [semantic versioning](https://semver.org/). Each version has an **x.y.z** number, set in `plugin.json`, which is also its GitHub tag (`v1.2.0`…).
 
-## 🤝 Crédits
+## 🤝 Credits
 
-- [Altansar69](https://github.com/Altansar69) - a créé le projet
-- [Millennium](https://github.com/SteamClientHomebrew/Millennium) - le framework de plugins pour Steam
-- [Hubcap](https://hubcapmanifest.com) - API des manifestes et quotas
+- [Altansar69](https://github.com/Altansar69) - created the project
+- [Millennium](https://github.com/SteamClientHomebrew/Millennium) - the plugin framework for Steam
+- [Hubcap](https://hubcapmanifest.com) - manifest and quota API
