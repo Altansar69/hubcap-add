@@ -4,6 +4,7 @@ local ffi = require("ffi")
 local json = require("json")
 local settings = require("settings")
 local fs = require("fs")
+local http = require("http")
 
 ffi.cdef[[
 typedef unsigned long DWORD;
@@ -225,7 +226,14 @@ local function run_powershell(args)
     end
 
     if not ok then
-        logger:error("Hubcap command failed: " .. tostring(reason) .. " | out: " .. output:sub(1, 300):gsub("%c", " "))
+        -- a clean {"success":false,"error":...} is Hubcap answering (game not on Hubcap yet,
+        -- quota, key...), not the helper breaking: keep it out of the error log
+        local parsed_ok, parsed = pcall(json.decode, output)
+        if parsed_ok and type(parsed) == "table" and parsed.success == false and parsed.error then
+            logger:info("Hubcap: " .. tostring(parsed.error):sub(1, 200))
+        else
+            logger:error("Hubcap command failed: " .. tostring(reason) .. " | out: " .. output:sub(1, 300):gsub("%c", " "))
+        end
     end
 
     if output ~= "" then return output end
@@ -357,6 +365,23 @@ end
 
 function GetUsage()
     return run_powershell("-UserStats")
+end
+
+-- Wishlist pages use /wishlist/id/<vanity>/: turn the vanity name into a SteamID64
+-- through the profile's public XML (no Web API key needed)
+function ResolveSteamId(vanity)
+    if type(vanity) == "table" then vanity = vanity.vanity end
+    vanity = tostring(vanity or "")
+    if not vanity:match("^[%w_%-]+$") then
+        return json.encode({ success = false, error = "Invalid profile name" })
+    end
+    local ok, response = pcall(http.get, "https://steamcommunity.com/id/" .. vanity .. "/?xml=1", { timeout = 15 })
+    if not ok or type(response) ~= "table" or response.status ~= 200 then
+        return json.encode({ success = false, error = "Profile lookup failed" })
+    end
+    local id = tostring(response.body or ""):match("<steamID64>(%d+)</steamID64>")
+    if id == nil then return json.encode({ success = false, error = "Profile not found" }) end
+    return json.encode({ success = true, steamId = id })
 end
 
 -- Games added through the plugin: every <appid>.lua in the hubcap-lua folder
@@ -816,6 +841,7 @@ return {
     CheckLua = CheckLua,
     GetUsage = GetUsage,
     ListAddedGames = ListAddedGames,
+    ResolveSteamId = ResolveSteamId,
     GetConfig = GetConfig,
     SetApiKey = SetApiKey,
     GetToolSettings = GetToolSettings,
