@@ -99,14 +99,39 @@ local function json_escape(value)
     return value
 end
 
-local function plugin_root()
-    local source = debug.getinfo(1, "S").source:gsub("^@", "")
-    return source:match("^(.*)[/\\]backend[/\\]main%.lua$") or "."
+-- Packed in a .star, the plugin has no folder of its own: its files live in %APPDATA%\HubcapAdd
+local function data_dir()
+    local appdata = os.getenv("APPDATA")
+    if appdata and appdata ~= "" then return appdata .. "\\HubcapAdd" end
+    return (os.getenv("TEMP") or ".") .. "\\HubcapAdd"
 end
 
 local function steam_root()
-    local root = plugin_root()
-    return root:match("^(.*)[/\\]millennium[/\\]plugins[/\\][^/\\]+$") or "C:\\Program Files (x86)\\Steam"
+    local ok, path = pcall(millennium.steam_path)
+    if ok and type(path) == "string" and path ~= "" then return (path:gsub("[/\\]+$", "")) end
+    return "C:\\Program Files (x86)\\Steam"
+end
+
+-- The PowerShell helper ships inside the .star as a Lua string (backend/helper_script.lua,
+-- generated from backend/scripts/download_lua.ps1 at build time); write it out when it changes.
+local helper_path = nil
+local function helper_script()
+    if helper_path then return helper_path end
+    local dir = data_dir()
+    pcall(fs.create_directories, dir)
+    local path = dir .. "\\download_lua.ps1"
+    local wanted = require("helper_script")
+    local file = io.open(path, "rb")
+    local current = file and file:read("*a")
+    if file then file:close() end
+    if current ~= wanted then
+        file = io.open(path, "wb")
+        if file == nil then error("cannot write " .. path) end
+        file:write(wanted)
+        file:close()
+    end
+    helper_path = path
+    return path
 end
 
 local function config_path()
@@ -194,8 +219,8 @@ local function file_exists(path)
 end
 
 local function run_powershell(args)
-    local script = plugin_root() .. "\\backend\\scripts\\download_lua.ps1"
-    local temp_base = os.getenv("TEMP") or os.getenv("TMP") or plugin_root()
+    local script = helper_script()
+    local temp_base = os.getenv("TEMP") or os.getenv("TMP") or data_dir()
     local stamp = tostring(os.time()) .. "-" .. tostring(math.random(100000, 999999))
     local output_path = temp_base .. "\\hubcapplugin-" .. stamp .. ".out"
     local error_path = temp_base .. "\\hubcapplugin-" .. stamp .. ".err"
@@ -243,6 +268,8 @@ local function run_powershell(args)
     return '{"success":false,"error":"Helper returned no output."}'
 end
 
+---@ffi
+---@return string
 function Ping()
     logger:info("webkit ping")
     return '{"success":true}'
@@ -294,6 +321,9 @@ local function run_for_group(app_id, extra_args)
     return json.encode({ success = true, appId = app_id, apps = done })
 end
 
+---@ffi
+---@param payload number
+---@return string
 function AddGame(payload)
     local app_id = app_id_from_payload(payload)
     if app_id == nil then
@@ -302,6 +332,9 @@ function AddGame(payload)
     return run_for_group(app_id, "")
 end
 
+---@ffi
+---@param payload number
+---@return string
 function DeleteGame(payload)
     local app_id = app_id_from_payload(payload)
     if app_id == nil then
@@ -310,6 +343,9 @@ function DeleteGame(payload)
     return run_for_group(app_id, " -DeleteLua -DeleteManifest")
 end
 
+---@ffi
+---@param payload number
+---@return string
 function AddDlc(payload)
     local app_id = app_id_from_payload(payload)
     if app_id == nil then
@@ -318,6 +354,9 @@ function AddDlc(payload)
     return run_powershell("-AppId " .. quote(app_id) .. " -DlcOnly")
 end
 
+---@ffi
+---@param payload number
+---@return string
 function DeleteDlc(payload)
     local app_id = app_id_from_payload(payload)
     if app_id == nil then
@@ -342,6 +381,9 @@ local function has_dlc_section(path, app_id)
     file:close()
     return found
 end
+---@ffi
+---@param payload number
+---@return string
 function CheckLua(payload)
     local app_id = app_id_from_payload(payload)
     if app_id == nil then
@@ -363,12 +405,17 @@ function CheckLua(payload)
         ',"dlcExists":' .. tostring(dlc_exists) .. '}'
 end
 
+---@ffi
+---@return string
 function GetUsage()
     return run_powershell("-UserStats")
 end
 
 -- Wishlist pages use /wishlist/id/<vanity>/: turn the vanity name into a SteamID64
 -- through the profile's public XML (no Web API key needed)
+---@ffi
+---@param vanity string
+---@return string
 function ResolveSteamId(vanity)
     if type(vanity) == "table" then vanity = vanity.vanity end
     vanity = tostring(vanity or "")
@@ -385,6 +432,8 @@ function ResolveSteamId(vanity)
 end
 
 -- Games added through the plugin: every <appid>.lua in the hubcap-lua folder
+---@ffi
+---@return string
 function ListAddedGames()
     local lines = read_config_lines()
     local dir = resolve_lua_dir(lines and parse_config(lines).HubcapLuaDir or "")
@@ -699,6 +748,8 @@ local function render_list(key, kind, entries)
     return out, nil
 end
 
+---@ffi
+---@return string
 function GetConfig()
     local lines, path, err = read_config_lines()
     if lines == nil then
@@ -718,6 +769,9 @@ function GetConfig()
         json_escape(masked) .. '","configPath":"' .. json_escape(path) .. '"}'
 end
 
+---@ffi
+---@param payload string
+---@return string
 function SetApiKey(payload)
     local key = nil
     if type(payload) == "table" then
@@ -737,6 +791,8 @@ function SetApiKey(payload)
     return '{"success":true}'
 end
 
+---@ffi
+---@return string
 function GetToolSettings()
     local lines, _, err = read_config_lines()
     if lines == nil then return json.encode({ success = false, error = err }) end
@@ -760,6 +816,10 @@ end
 
 -- Millennium passes the callable's named arguments either as one table
 -- or as positional values (key, value) depending on its version.
+---@ffi
+---@param key string
+---@param value boolean|number|string
+---@return string
 function SetToolSetting(key, value)
     if type(key) == "table" then
         key, value = key.key, key.value
@@ -773,6 +833,8 @@ function SetToolSetting(key, value)
     return json.encode({ success = ok, error = err })
 end
 
+---@ffi
+---@return string
 function GetToolLists()
     local lines, _, err = read_config_lines()
     if lines == nil then return json.encode({ success = false, error = err }) end
@@ -785,6 +847,10 @@ function GetToolLists()
 end
 
 -- entries arrives as a JSON string so arrays survive the IPC untouched
+---@ffi
+---@param key string
+---@param entries string
+---@return string
 function SetToolList(key, entries)
     if type(key) == "table" then key, entries = key.key, key.entries end
     key = tostring(key or "")
@@ -801,6 +867,8 @@ function SetToolList(key, entries)
     return json.encode({ success = ok, error = err })
 end
 
+---@ffi
+---@return string
 function GetSettings()
     local ok, result = pcall(function()
         return json.encode({ success = true, data = settings.load() })
@@ -809,6 +877,9 @@ function GetSettings()
     return result
 end
 
+---@ffi
+---@param settings_json string
+---@return string
 function SaveSettings(settings_json)
     local ok, result = pcall(function()
         local parsed = json.decode(settings_json)

@@ -1,0 +1,16 @@
+{
+  "name": "hubcap-add",
+  "private": true,
+  "version": "1.4.0",
+  "scripts": {
+    "embed": "bun scripts/embed-helper.ts",
+    "build": "bun run embed && starlight pack",
+    "dev": "bun run embed && starlight watch",
+    "prepare": "starlight lsp"
+  },
+  "devDependencies": {
+    "@steambrew/starlight": "^1.1.7",
+    "@types/react": "19.1.1",
+    "@types/react-dom": "19.1.1"
+  }
+}

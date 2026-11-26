@@ -44,13 +44,15 @@ The interface follows Steam’s language: **English, French, German, Spanish (Sp
 
 1. Install [Millennium](https://steambrew.app/) if you haven’t already.
 2. Install **HubcapTool** and run it **once**: it creates `<Steam>\config\hubcaptools\config.yaml`, which the plugin needs.
-3. From the **[latest release](../../releases/latest)** (Releases page), download `hubcap-add.zip` (not “Source code”).
-4. Extract the archive into `<Steam>\millennium\plugins\`: you should end up with `<Steam>\millennium\plugins\hubcap-add\plugin.json`.
+3. From the **[latest release](../../releases/latest)** (Releases page), download `hubcap.star` (not “Source code”).
+4. Put it in `<Steam>\millennium\plugins\`.
 5. In Steam: **Millennium → Plugins**, enable **Hubcap**, then restart Steam.
 6. In the plugin’s settings, paste your **Hubcap API key** (on [hubcapmanifest.com](https://hubcapmanifest.com), under *API Keys*) and save.
 7. Open a game’s store page: the **Add to my library** button shows up next to the others. You’re all set!
 
-**Updating**: download the new archive, extract it to the same place replacing the files, then restart Steam. Your key is kept (it lives in HubcapTool’s `config.yaml`, not in the plugin).
+**Updating**: download the new `hubcap.star` and replace the old one, then restart Steam.
+
+**Coming from 1.3 or older** (the `hubcap-add` folder): close Steam, delete `<Steam>\millennium\plugins\hubcap-add`, then install the `.star` as above. Your settings and added games are kept. Your key is kept (it lives in HubcapTool’s `config.yaml`, not in the plugin).
 
 ## ❓ FAQ and notes
 
@@ -61,20 +63,24 @@ The interface follows Steam’s language: **English, French, German, Spanish (Sp
 - **“Game not available yet”**: Hubcap doesn’t have this game’s files yet. Try again later.
 - **The game doesn’t appear in your library?** It is normally hot-loaded. If it isn’t, fully restart Steam (right-click the tray icon → Exit).
 - **Connections**: only `hubcapmanifest.com` (downloads and quota, with your key) and the Steam store API (protection detection, DLC lists for the library colours).
-- **Uninstalling**: disable **Hubcap** in Millennium, then delete the `<Steam>\millennium\plugins\hubcap-add` folder. Games already added stay in HubcapTool’s Lua folder: remove them with the button before uninstalling if you no longer want them.
+- **Uninstalling**: disable **Hubcap** in Millennium, then delete `<Steam>\millennium\plugins\com.altansar.hubcap.star`. Games already added stay in HubcapTool’s Lua folder: remove them with the button before uninstalling if you no longer want them.
 - **Found a bug?** Open an [issue](../../issues) with the game’s page and the message shown on the button.
 
 ## 📖 Project layout
 
-- `plugin.json`: plugin declaration for Millennium.
-- `.millennium/Dist/webkit.js`: the button injected on store pages.
-- `.millennium/Dist/index.js`: the settings panel (key, quota, HubcapTool settings) and the library additions (colours, right-click).
+Built with [Starlight](https://www.npmjs.com/package/@steambrew/starlight) into a single `.star` file.
+
+- `millennium.toml`: plugin declaration and build settings.
+- `webview/preload.ts`: the buttons injected on store pages and the wishlist.
+- `frontend/index.tsx`: the settings panel (key, quota, HubcapTool settings) and the library additions (colours, right-click).
 - `backend/main.lua`: the Lua backend called by the interface (config reading, game state, starting downloads).
-- `backend/scripts/download_lua.ps1`: downloading, extracting and installing Hubcap files.
+- `backend/scripts/download_lua.ps1`: downloading, extracting and installing Hubcap files. It is embedded into the `.star` at build time (`scripts/embed-helper.ts`).
+
+To build: `bun install`, then `bun run build` (installs the `.star` into your local Millennium).
 
 ## 🔢 Versioning
 
-This project follows [semantic versioning](https://semver.org/). Each version has an **x.y.z** number, set in `plugin.json`, which is also its GitHub tag (`v1.2.0`…).
+This project follows [semantic versioning](https://semver.org/). Each version has an **x.y.z** number, set in `millennium.toml`, which is also its GitHub tag (`v1.2.0`…).
 
 ## 🤝 Credits
 

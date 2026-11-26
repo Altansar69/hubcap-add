@@ -44,13 +44,15 @@ L’interface suit la langue de Steam : **français, anglais, allemand, espagnol
 
 1. Installe [Millennium](https://steambrew.app/) si ce n’est pas déjà fait.
 2. Installe **HubcapTool** et lance-le **une première fois** : il crée `<Steam>\config\hubcaptools\config.yaml`, dont le plugin a besoin.
-3. Sur la **[dernière version](../../releases/latest)** (page Releases), télécharge `hubcap-add.zip` (pas « Source code »).
-4. Extrais l’archive dans `<Steam>\millennium\plugins\` : tu dois obtenir `<Steam>\millennium\plugins\hubcap-add\plugin.json`.
+3. Sur la **[dernière version](../../releases/latest)** (page Releases), télécharge `hubcap.star` (pas « Source code »).
+4. Place-le dans `<Steam>\millennium\plugins\`.
 5. Dans Steam : **Millennium → Plugins**, active **Hubcap**, puis redémarre Steam.
 6. Dans les options du plugin, colle ta **clé API Hubcap** (sur [hubcapmanifest.com](https://hubcapmanifest.com), rubrique *API Keys*) et enregistre.
 7. Ouvre la page magasin d’un jeu : le bouton **Ajouter à ma bibliothèque** apparaît à côté des autres. C’est parti !
 
-**Mise à jour** : télécharge la nouvelle archive et extrais-la au même endroit en remplaçant les fichiers, puis redémarre Steam. Ta clé est conservée (elle est dans le `config.yaml` de HubcapTool, pas dans le plugin).
+**Mise à jour** : télécharge le nouveau `hubcap.star` et remplace l’ancien, puis redémarre Steam. Ta clé est conservée (elle est dans le `config.yaml` de HubcapTool, pas dans le plugin).
+
+**Si tu avais la version 1.3 ou plus ancienne** (le dossier `hubcap-add`) : ferme Steam, supprime `<Steam>\millennium\plugins\hubcap-add`, puis installe le `.star` comme ci-dessus. Tes réglages et tes jeux ajoutés sont conservés.
 
 ## ❓ FAQ et remarques
 
@@ -61,20 +63,24 @@ L’interface suit la langue de Steam : **français, anglais, allemand, espagnol
 - **« Jeu pas encore disponible »** : Hubcap n’a pas encore les fichiers de ce jeu. Réessaie plus tard.
 - **Le jeu n’apparaît pas dans la bibliothèque ?** Il est normalement ajouté à chaud. Si ce n’est pas le cas, redémarre complètement Steam (clic droit sur l’icône → Quitter).
 - **Connexions** : uniquement `hubcapmanifest.com` (téléchargements et quota, avec ta clé) et l’API du magasin Steam (détection des protections, liste des DLC pour les couleurs de la bibliothèque).
-- **Désinstaller** : désactive **Hubcap** dans Millennium, puis supprime le dossier `<Steam>\millennium\plugins\hubcap-add`. Les jeux déjà ajoutés restent dans le dossier Lua de HubcapTool : retire-les avec le bouton avant de désinstaller si tu ne les veux plus.
+- **Désinstaller** : désactive **Hubcap** dans Millennium, puis supprime le fichier `<Steam>\millennium\plugins\com.altansar.hubcap.star`. Les jeux déjà ajoutés restent dans le dossier Lua de HubcapTool : retire-les avec le bouton avant de désinstaller si tu ne les veux plus.
 - **Un bug ?** Ouvre une [issue](../../issues) avec la page du jeu concerné et le message affiché sur le bouton.
 
 ## 📖 Structure du projet
 
-- `plugin.json` : déclaration du plugin pour Millennium.
-- `.millennium/Dist/webkit.js` : le bouton injecté sur les pages du magasin.
-- `.millennium/Dist/index.js` : le panneau des options (clé, quota, réglages de HubcapTool) et les ajouts dans la bibliothèque (couleurs, clic droit).
+Compilé avec [Starlight](https://www.npmjs.com/package/@steambrew/starlight) en un seul fichier `.star`.
+
+- `millennium.toml` : déclaration du plugin et réglages de compilation.
+- `webview/preload.ts` : les boutons injectés sur les pages du magasin et la liste de souhaits.
+- `frontend/index.tsx` : le panneau des options (clé, quota, réglages de HubcapTool) et les ajouts dans la bibliothèque (couleurs, clic droit).
 - `backend/main.lua` : le backend Lua appelé par l’interface (lecture de la config, état du jeu, lancement des téléchargements).
-- `backend/scripts/download_lua.ps1` : téléchargement, extraction et installation des fichiers Hubcap.
+- `backend/scripts/download_lua.ps1` : téléchargement, extraction et installation des fichiers Hubcap. Il est intégré au `.star` à la compilation (`scripts/embed-helper.ts`).
+
+Pour compiler : `bun install`, puis `bun run build` (installe le `.star` dans ton Millennium local).
 
 ## 🔢 Versionnage
 
-Ce projet suit un schéma de [versionnement sémantique](https://semver.org/). Chaque version porte un numéro **x.y.z**, indiqué dans `plugin.json`, qui est aussi son étiquette GitHub (`v1.2.0`…).
+Ce projet suit un schéma de [versionnement sémantique](https://semver.org/). Chaque version porte un numéro **x.y.z**, indiqué dans `millennium.toml`, qui est aussi son étiquette GitHub (`v1.2.0`…).
 
 ## 🤝 Crédits
 

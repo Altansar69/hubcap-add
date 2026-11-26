@@ -1,2 +1,9 @@
+.millennium/lsp/
+.millennium/sourcemaps/
+.millennium/types/
+node_modules/
+*.star
+backend/helper_script.lua
+tools/
 *.zip
 *.log
