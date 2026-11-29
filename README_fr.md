@@ -44,13 +44,13 @@ L’interface suit la langue de Steam : **français, anglais, allemand, espagnol
 
 1. Installe [Millennium](https://steambrew.app/) si ce n’est pas déjà fait.
 2. Installe **HubcapTool** et lance-le **une première fois** : il crée `<Steam>\config\hubcaptools\config.yaml`, dont le plugin a besoin.
-3. Sur la **[dernière version](../../releases/latest)** (page Releases), télécharge `hubcap.star` (pas « Source code »).
+3. Sur la **[dernière version](../../releases/latest)** (page Releases), télécharge `com.altansar.hubcap.star` (pas « Source code »).
 4. Place-le dans `<Steam>\millennium\plugins\`.
 5. Dans Steam : **Millennium → Plugins**, active **Hubcap**, puis redémarre Steam.
 6. Dans les options du plugin, colle ta **clé API Hubcap** (sur [hubcapmanifest.com](https://hubcapmanifest.com), rubrique *API Keys*) et enregistre.
 7. Ouvre la page magasin d’un jeu : le bouton **Ajouter à ma bibliothèque** apparaît à côté des autres. C’est parti !
 
-**Mise à jour** : télécharge le nouveau `hubcap.star` et remplace l’ancien, puis redémarre Steam. Ta clé est conservée (elle est dans le `config.yaml` de HubcapTool, pas dans le plugin).
+**Mise à jour** : télécharge le nouveau `com.altansar.hubcap.star` et remplace l’ancien, puis redémarre Steam. Ta clé est conservée (elle est dans le `config.yaml` de HubcapTool, pas dans le plugin).
 
 **Si tu avais la version 1.3 ou plus ancienne** (le dossier `hubcap-add`) : ferme Steam, supprime `<Steam>\millennium\plugins\hubcap-add`, puis installe le `.star` comme ci-dessus. Tes réglages et tes jeux ajoutés sont conservés.
 
