@@ -484,7 +484,7 @@ function libHex(value){
 }
 
 const Library=(()=>{
-  const state={added:new Set(),dlcUnlocked:new Set(),highlight:true,highlightDlcUnlocked:true,highlightDlcAvailable:true,menuRemove:true,menuDlc:true,color:"green",dlcUnlockedColor:"#b37cff",dlcAvailableColor:"orange",settings:{},docs:new Set(),busy:new Set()};
+  const state={added:new Set(),dlcUnlocked:new Set(),highlight:true,highlightDlcUnlocked:true,highlightDlcAvailable:false,menuRemove:true,menuDlc:true,color:"green",dlcUnlockedColor:"#b37cff",dlcAvailableColor:"orange",settings:{},docs:new Set(),busy:new Set()};
   const ATTR="data-hubcap-added",DLC_ATTR="data-hubcap-dlc";
 
   // ---- DLC on the store (list cached 3 days, fetched slowly, only for rows on screen) ----
@@ -518,7 +518,7 @@ const Library=(()=>{
   // DLC the account already has (bought, or reported owned by HubcapTools)
   // Asked to Steam once per game and kept: every GetAppDetails call makes Steam re-check each DLC,
   // and doing it on each library repaint flooded Steam (assertions and leaked thread handles)
-  const OWNED_TTL=30*60*1000;
+  const OWNED_TTL=6*3600*1000;
   const owned=new Map(); // id -> {set: Set|null, t}
   const pending=new Set();
   const readOwned=id=>{
@@ -540,9 +540,11 @@ const Library=(()=>{
   const forgetOwned=id=>owned.delete(String(id));
 
   // "unlocked": Hubcap unlocked its DLC; "available": the store has DLC this account doesn't have
-  const dlcState=id=>{
+  // withAvailable=false only reports "unlocked", without asking the store or Steam anything
+  const dlcState=(id,withAvailable=true)=>{
     if(!id||Number(id)>=0x80000000)return null; // non-Steam shortcuts
     if(state.dlcUnlocked.has(id))return "unlocked";
+    if(!withAvailable)return null;
     const list=storeDlc(id);
     if(list==null){want(id);return null}
     if(!list.length)return null;
@@ -596,7 +598,7 @@ const Library=(()=>{
       const added=!!id&&state.added.has(id);
       // added games keep one colour; DLC colours are for games you own
       setAttr(row,ATTR,added&&state.highlight?"":null);
-      let dlc=id&&!added&&(state.highlightDlcUnlocked||state.highlightDlcAvailable)?dlcState(id):null;
+      let dlc=id&&!added&&(state.highlightDlcUnlocked||state.highlightDlcAvailable)?dlcState(id,state.highlightDlcAvailable):null;
       if((dlc==="unlocked"&&!state.highlightDlcUnlocked)||(dlc==="available"&&!state.highlightDlcAvailable))dlc=null;
       setAttr(row,DLC_ATTR,dlc);
     }
@@ -748,7 +750,7 @@ const Library=(()=>{
         state.settings=d;
         state.highlight=d.highlightLibrary!==false;
         state.highlightDlcUnlocked=d.highlightDlcUnlocked!==false;
-        state.highlightDlcAvailable=d.highlightDlcAvailable!==false;
+        state.highlightDlcAvailable=d.highlightDlcAvailable===true;
         state.menuRemove=d.menuRemove!==false;
         state.menuDlc=d.menuDlc!==false;
         state.color=d.highlightColor||"green";

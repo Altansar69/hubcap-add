@@ -27,7 +27,7 @@ Les DLC se débloquent de la même façon, ta clé Hubcap se règle dans les opt
 - **Messages d’erreur lisibles** : clé invalide, quota du jour atteint, jeu pas encore disponible, HubcapTool pas installé, téléchargement corrompu.
 
 ### Dans la bibliothèque
-- **Couleurs** : les jeux ajoutés avec Hubcap, les jeux achetés dont tu as débloqué les DLC, et les jeux achetés qui ont des DLC à débloquer ont chacun leur couleur dans la liste. Chaque couleur s’active à part et se choisit librement.
+- **Couleurs** : les jeux ajoutés avec Hubcap, les jeux achetés dont tu as débloqué les DLC, et les jeux achetés qui ont des DLC à débloquer ont chacun leur couleur dans la liste. Chaque couleur s’active à part et se choisit librement. La couleur « DLC à débloquer » est désactivée par défaut : elle doit interroger Steam pour chaque jeu de la liste.
 - **Clic droit** : « Retirer de Hubcap » sur un jeu ajouté, « Débloquer les DLC » ou « Rebloquer les DLC » sur un jeu qui en a. Chaque entrée peut être désactivée.
 
 ### Dans les options de Millennium

@@ -27,7 +27,7 @@ DLC unlock the same way, your Hubcap key is set in Millennium’s settings, and 
 - **Readable error messages**: invalid key, daily quota reached, game not available yet, HubcapTool not installed, corrupted download.
 
 ### In the library
-- **Colours**: games added with Hubcap, owned games whose DLC you unlocked, and owned games that have DLC to unlock each get their own colour in the list. Each colour can be turned on or off and picked freely.
+- **Colours**: games added with Hubcap, owned games whose DLC you unlocked, and owned games that have DLC to unlock each get their own colour in the list. Each colour can be turned on or off and picked freely. The "DLC to unlock" colour is off by default: it has to ask Steam about each game in the list.
 - **Right-click**: “Remove from Hubcap” on an added game, “Unlock DLC” or “Re-lock DLC” on a game that has some. Each entry can be turned off.
 
 ### In Millennium’s settings

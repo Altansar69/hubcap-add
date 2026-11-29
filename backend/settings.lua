@@ -12,7 +12,7 @@ M.DEFAULTS = {
     dlcUnlockedColor = "#b37cff",
     dlcAvailableColor = "#ff9f43",
     highlightDlcUnlocked = true,
-    highlightDlcAvailable = true,
+    highlightDlcAvailable = false,
     menuRemove = true,
     menuDlc = true,
 }
