@@ -516,17 +516,28 @@ const Library=(()=>{
   const want=id=>{if(storeDlc(id)==null&&!queue.includes(id)){queue.push(id);pump()}};
 
   // DLC the account already has (bought, or reported owned by HubcapTools)
-  const requested=new Set();
-  const ownedDlc=id=>{
+  // Asked to Steam once per game and kept: every GetAppDetails call makes Steam re-check each DLC,
+  // and doing it on each library repaint flooded Steam (assertions and leaked thread handles)
+  const OWNED_TTL=30*60*1000;
+  const owned=new Map(); // id -> {set: Set|null, t}
+  const pending=new Set();
+  const readOwned=id=>{
     let details=null;
     try{details=appDetailsStore.GetAppDetails(Number(id))}catch(err){}
-    if(details&&Array.isArray(details.vecDLC))return new Set(details.vecDLC.map(d=>String(d.unAppID)));
-    if(!requested.has(id)){
-      requested.add(id);
-      try{Promise.resolve(appDetailsStore.RequestAppDetails(Number(id))).finally(()=>setTimeout(restyle,800))}catch(err){}
-    }
+    return details&&Array.isArray(details.vecDLC)?new Set(details.vecDLC.map(d=>String(d.unAppID))):null;
+  };
+  const ownedDlc=id=>{
+    const c=owned.get(id);
+    if(c&&Date.now()-c.t<OWNED_TTL)return c.set;
+    if(pending.has(id))return null;
+    const set=readOwned(id);
+    if(set){owned.set(id,{set,t:Date.now()});return set}
+    pending.add(id);
+    const done=()=>setTimeout(()=>{owned.set(id,{set:readOwned(id),t:Date.now()});pending.delete(id);restyle()},800);
+    try{Promise.resolve(appDetailsStore.RequestAppDetails(Number(id))).then(done,done)}catch(err){done()}
     return null;
   };
+  const forgetOwned=id=>owned.delete(String(id));
 
   // "unlocked": Hubcap unlocked its DLC; "available": the store has DLC this account doesn't have
   const dlcState=id=>{
@@ -631,7 +642,7 @@ const Library=(()=>{
     if(a.busy)toast(doc,lt(a.busy,{name}),true);
     try{
       const res=JSON.parse(await a.call({app_id:Number(appid)}));
-      if(res.success){toast(doc,lt(a.ok,{name}),true);await refresh()}
+      if(res.success){forgetOwned(appid);toast(doc,lt(a.ok,{name}),true);await refresh()}
       else toast(doc,lt(a.fail,{error:res.error||"error"}),false);
     }catch(err){toast(doc,lt(a.fail,{error:String(err)}),false)}
     state.busy.delete(appid);
@@ -682,13 +693,15 @@ const Library=(()=>{
     if(!doc||state.docs.has(doc)||!doc.body)return;
     state.docs.add(doc);
     applyStyle(doc);
-    let queued=false;
-    const tick=()=>{
-      queued=false;
-      tagRows(doc);
-      for(const menu of doc.querySelectorAll(".LibraryContextMenu"))patchMenu(doc,menu);
-    };
-    const observer=new doc.defaultView.MutationObserver(()=>{if(!queued){queued=true;doc.defaultView.requestAnimationFrame(tick)}});
+    // menus are patched on the next frame; rows at most every 400 ms, since the library repaints constantly
+    let menuQueued=false,rowsQueued=false;
+    const menus=()=>{menuQueued=false;for(const menu of doc.querySelectorAll(".LibraryContextMenu"))patchMenu(doc,menu)};
+    const rows=()=>{rowsQueued=false;tagRows(doc)};
+    const tick=()=>{rows();menus()};
+    const observer=new doc.defaultView.MutationObserver(()=>{
+      if(!menuQueued){menuQueued=true;doc.defaultView.requestAnimationFrame(menus)}
+      if(!rowsQueued){rowsQueued=true;doc.defaultView.setTimeout(rows,400)}
+    });
     observer.observe(doc.body,{childList:true,subtree:true});
     doc.defaultView.addEventListener("unload",()=>{observer.disconnect();state.docs.delete(doc)});
     tick();

@@ -1,7 +1,7 @@
 {
   "name": "hubcap-add",
   "private": true,
-  "version": "1.4.0",
+  "version": "1.4.1",
   "scripts": {
     "embed": "bun scripts/embed-helper.ts",
     "build": "bun run embed && starlight pack",

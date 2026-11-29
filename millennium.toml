@@ -1,7 +1,7 @@
 [plugin]
 id = "com.altansar.hubcap"
 name = "Hubcap"
-version = "1.4.0"
+version = "1.4.1"
 author = "Altansar69"
 description = "Adds games to your Steam library straight from their store page."
 
